@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-br" x-data="nevolisApp()">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEVOLIS | Inclusão em cada passo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        [x-cloak] { display: none !important; }
+        .bg-nevolis-dark { background-color: #001f3f; }
+        .text-nevolis-orange { color: #ff8c00; }
+        .gradient-nevolis { background: linear-gradient(135deg, #0056b3 0%, #ff8c00 100%); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900">
+
+    <template x-if="showLogin">
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <div @click.away="showLogin = false" class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-8 animate__animated animate__zoomIn">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-black text-blue-900">Bem-vindo à NEVOLIS</h2>
+                    <p class="text-gray-500">Acesse sua conta para ver seus pedidos</p>
+                </div>
+                <form class="space-y-4">
+                    <input type="email" placeholder="E-mail" class="w-full p-4 bg-gray-100 rounded-xl outline-none focus:ring-2 ring-orange-500">
+                    <input type="password" placeholder="Senha" class="w-full p-4 bg-gray-100 rounded-xl outline-none focus:ring-2 ring-orange-500">
+                    <button type="button" @click="isLoggedIn = true; showLogin = false" class="w-full bg-blue-700 text-white py-4 rounded-xl font-bold hover:bg-blue-800 transition">Entrar</button>
+                </form>
+            </div>
+        </div>
+    </template>
+
+    <nav class="bg-white sticky top-0 z-50 shadow-sm">
+        <div class="bg-slate-900 text-white text-[10px] py-1.5 text-center font-bold tracking-widest uppercase">
+            Promoção: Desconto de 15% na primeira compra com cupom NEVOLIS15
+        </div>
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 gradient-nevolis rounded-full flex items-center justify-center text-white font-black text-xl">N</div>
+                <span class="text-2xl font-black tracking-tighter text-blue-900">NEVOLIS</span>
+            </div>
+
+            <div class="hidden lg:flex space-x-8 font-bold text-gray-600">
+                <button @click="filter = 'TEA'" :class="filter === 'TEA' ? 'text-orange-500 underline' : ''">TEA (Autismo)</button>
+                <button @click="filter = 'TDAH'" :class="filter === 'TDAH' ? 'text-orange-500 underline' : ''">TDAH & Foco</button>
+                <button @click="filter = 'SENSORIAL'" :class="filter === 'SENSORIAL' ? 'text-orange-500 underline' : ''">Sensoriais</button>
+                <button @click="filter = 'TODOS'" :class="filter === 'TODOS' ? 'text-orange-500 underline' : ''">Ver Tudo</button>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <button @click="showLogin = true" class="flex items-center gap-2 hover:text-orange-500 transition">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span class="text-sm font-bold" x-text="isLoggedIn ? 'Olá, Nícolas' : 'Login'"></span>
+                </button>
+                <button @click="cartOpen = true" class="relative p-2 bg-blue-50 text-blue-700 rounded-full">
+                    <i data-lucide="shopping-cart"></i>
+                    <span class="absolute -top-1 -right-1 bg-orange-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center" x-text="cart.length"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative h-[400px] overflow-hidden">
+        <div class="absolute inset-0 bg-blue-900/40 z-10"></div>
+        <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&q=80&w=1200" class="w-full h-full object-cover">
+        <div class="absolute inset-0 z-20 flex flex-col items-center justify-center text-white text-center px-4">
+            <h1 class="text-5xl md:text-7xl font-black mb-4">NEVOLIS: O Ritmo do Aprendizado</h1>
+            <p class="text-xl max-w-2xl font-light">Desenvolvido pelo Instituto Porto para transformar a educação inclusiva em uma experiência única.</p>
+        </div>
+    </header>
+
+    <section class="max-w-7xl mx-auto px-6 py-16">
+        <div class="flex justify-between items-end mb-12">
+            <div>
+                <h2 class="text-3xl font-black text-blue-900 uppercase">Catálogo Nevolis</h2>
+                <p class="text-gray-500" x-text="'Exibindo categoria: ' + filter"></p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <template x-for="item in filteredProducts()" :key="item.id">
+                <div class="bg-white rounded-3xl p-5 border border-transparent hover:border-orange-200 hover:shadow-2xl transition-all group relative">
+                    <button @click="toggleFavorite(item.id)" class="absolute top-8 right-8 z-10">
+                        <i data-lucide="heart" :class="isFav(item.id) ? 'fill-red-500 text-red-500' : 'text-gray-300'" class="w-6 h-6 transition"></i>
+                    </button>
+
+                    <div class="h-48 rounded-2xl bg-gray-50 overflow-hidden mb-4">
+                        <img :src="item.img" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                    
+                    <span class="text-[10px] font-bold text-orange-500 uppercase tracking-widest" x-text="item.category"></span>
+                    <h3 class="font-black text-lg text-blue-900 mt-1 mb-3" x-text="item.name"></h3>
+                    
+                    <div class="flex items-center justify-between mt-auto">
+                        <div>
+                            <p class="text-sm text-gray-400 line-through" x-text="'R$ ' + item.oldPrice"></p>
+                            <p class="text-2xl font-black text-blue-600" x-text="'R$ ' + item.price"></p>
+                        </div>
+                        <button @click="addToCart(item)" class="bg-blue-900 text-white p-4 rounded-2xl hover:bg-orange-500 transition shadow-lg">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <section class="bg-blue-900 py-20 text-white">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-4xl font-black mb-6 italic">SUPORTE EXCLUSIVO NEVOLIS</h2>
+                <p class="mb-8 text-blue-200">Nossa equipe de pedagogos e especialistas está pronta para orientar qual o melhor jogo para cada fase do desenvolvimento.</p>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-4 bg-white/10 p-4 rounded-2xl">
+                        <i data-lucide="message-circle" class="text-orange-400"></i>
+                        <span>Chat via WhatsApp (24h)</span>
+                    </div>
+                    <div class="flex items-center gap-4 bg-white/10 p-4 rounded-2xl">
+                        <i data-lucide="video" class="text-orange-400"></i>
+                        <span>Consultoria Pedagógica Gratuita</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white text-slate-900 p-8 rounded-3xl shadow-2xl">
+                <h3 class="font-bold text-xl mb-4 text-center">Precisa de Ajuda?</h3>
+                <textarea placeholder="Descreva a necessidade do seu pequeno..." class="w-full p-4 bg-gray-100 rounded-xl mb-4 h-32 outline-none focus:ring-2 ring-orange-500"></textarea>
+                <button class="w-full bg-orange-500 text-white font-black py-4 rounded-xl shadow-lg hover:bg-orange-600 transition">ENVIAR PARA UM ESPECIALISTA</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-100 py-12 px-6 border-t">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="text-sm text-gray-500 font-bold uppercase">
+                © 2026 NEVOLIS - By Instituto Porto [cite: 158, 159]
+            </div>
+            <div class="flex gap-4 opacity-50 grayscale hover:grayscale-0 transition">
+                <img src="https://logodownload.org/wp-content/uploads/2014/07/pago-seguro-logo.png" class="h-6">
+                <img src="https://logodownload.org/wp-content/uploads/2019/09/pix-logo-2.png" class="h-6">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" class="h-6">
+            </div>
+        </div>
+    </footer>
+
+    <div x-show="cartOpen" x-cloak class="fixed inset-0 z-[80]">
+        <div @click="cartOpen = false" class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+        <div class="absolute inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl p-8 animate__animated animate__slideInRight">
+            <h2 class="text-2xl font-black mb-8">Sua Sacola Nevolis</h2>
+            <div class="space-y-6 overflow-y-auto h-[60vh]">
+                <template x-for="(i, index) in cart" :key="index">
+                    <div class="flex gap-4 items-center">
+                        <img :src="i.img" class="w-16 h-16 rounded-xl object-cover">
+                        <div class="flex-1">
+                            <p class="font-bold text-sm" x-text="i.name"></p>
+                            <p class="text-blue-600 font-black" x-text="'R$ ' + i.price"></p>
+                        </div>
+                        <button @click="cart.splice(index, 1)" class="text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </template>
+            </div>
+            <div class="border-t pt-8 mt-8">
+                <div class="flex justify-between text-xl font-black mb-6">
+                    <span>Total:</span>
+                    <span x-text="'R$ ' + cartTotal().toFixed(2)"></span>
+                </div>
+                <button @click="checkout()" class="w-full bg-orange-500 text-white py-5 rounded-2xl font-black text-xl hover:shadow-xl transition shadow-orange-200">PAGAR AGORA</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function nevolisApp() {
+            return {
+                isLoggedIn: false,
+                showLogin: false,
+                cartOpen: false,
+                filter: 'TODOS',
+                cart: [],
+                favorites: [],
+                products: [
+                    { id: 1, category: 'TEA', name: 'Jornada Social & Escolar', price: '149.90', oldPrice: '189.00', img: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b' },
+                    { id: 2, category: 'TEA', name: 'Social Desafio (12-21 anos)', price: '197.00', oldPrice: '250.00', img: 'https://images.unsplash.com/photo-1611996575749-79a3a250f948' },
+                    { id: 3, category: 'TDAH', name: 'Concentra-Max (Board Game)', price: '125.00', oldPrice: '159.00', img: 'https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5' },
+                    { id: 4, category: 'SENSORIAL', name: 'Pop-It Nevolis Pro', price: '45.00', oldPrice: '60.00', img: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17' },
+                    { id: 5, category: 'TDAH', name: 'Planner de Rotina Magnético', price: '89.00', oldPrice: '120.00', img: 'https://images.unsplash.com/photo-1583521214690-73421a1829a9' },
+                    { id: 6, category: 'TEA', name: 'Dominó de Expressões Faciais', price: '68.00', oldPrice: '95.00', img: 'https://images.unsplash.com/photo-1585338107529-13afc5f02586' },
+                    { id: 7, category: 'SENSORIAL', name: 'Almofada de Peso Relax', price: '210.00', oldPrice: '280.00', img: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e6' },
+                    { id: 8, category: 'TEA', name: 'Kit Primeiros Passos (Tabuleiros)', price: '340.00', oldPrice: '450.00', img: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30' }
+                ],
+                filteredProducts() {
+                    if (this.filter === 'TODOS') return this.products;
+                    return this.products.filter(p => p.category === this.filter);
+                },
+                addToCart(p) { this.cart.push(p); this.cartOpen = true; },
+                cartTotal() { return this.cart.reduce((s, i) => s + parseFloat(i.price), 0); },
+                toggleFavorite(id) { 
+                    const i = this.favorites.indexOf(id);
+                    if (i > -1) this.favorites.splice(i, 1);
+                    else this.favorites.push(id);
+                },
+                isFav(id) { return this.favorites.includes(id); },
+                checkout() {
+                    if (!this.isLoggedIn) { alert('Por favor, faça login antes de pagar.'); this.showLogin = true; return; }
+                    alert('Pedido processado com sucesso! NEVOLIS: Transformando vidas.');
+                    this.cart = [];
+                    this.cartOpen = false;
+                }
+            }
+        }
+        lucide.createIcons();
+    </script>
+</body>
+</html>
